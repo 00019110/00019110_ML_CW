@@ -14,6 +14,7 @@ if m is None:
     st.stop()
 FINAL = m["final_model"]
 models = [k for k in m["test"] if not k.startswith("Dummy")]
+COLORS = {"Logistic Regression": "#4C72B0", "Random Forest": "#DD8452", "HistGradientBoosting": "#55A868"}
 test = pd.DataFrame(m["test"]).T
 
 st.subheader(f"Final model: {FINAL}")
@@ -44,10 +45,11 @@ with tab1:
     f3 = go.Figure([go.Scatter(x=[0, 100], y=[0, 100], line=dict(dash="dash", color="grey"), name="random")])
     for name in models:
         cv = m["curves"][name]
-        f1.add_trace(go.Scatter(x=cv["fpr"], y=cv["tpr"], name=name))
-        f2.add_trace(go.Scatter(x=cv["recall"], y=cv["precision"], name=name))
+        line = dict(color=COLORS.get(name))
+        f1.add_trace(go.Scatter(x=cv["fpr"], y=cv["tpr"], name=name, line=line))
+        f2.add_trace(go.Scatter(x=cv["recall"], y=cv["precision"], name=name, line=line))
         g = m["gains_curve"][name]
-        f3.add_trace(go.Scatter(x=np.linspace(0, 100, len(g)), y=np.array(g) * 100, name=name))
+        f3.add_trace(go.Scatter(x=np.linspace(0, 100, len(g)), y=np.array(g) * 100, name=name, line=line))
     f1.update_layout(title="ROC", xaxis_title="FPR", yaxis_title="TPR", legend=dict(orientation="h"))
     f2.update_layout(title="Precision-Recall", xaxis_title="Recall", yaxis_title="Precision", legend=dict(orientation="h"))
     f3.update_layout(title="Cumulative gains", xaxis_title="% inspected (highest risk first)",

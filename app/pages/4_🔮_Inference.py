@@ -87,7 +87,8 @@ with tab1:
         c = st.columns(4)
         operation = c[0].selectbox("Carrier operation", ["A", "B", "C"], format_func=OP_NAMES.get)
         fleets = sorted(df["fleetsize"].unique())
-        fleetsize = c[1].selectbox("Fleet-size class", fleets)
+        fleetsize = c[1].selectbox("Fleet-size class (census code)", fleets,
+                                   index=fleets.index(df["fleetsize"].mode()[0]))
         orgs = sorted(df["business_org_desc"].unique())
         org = c[2].selectbox("Business type", orgs, index=orgs.index("CORPORATION") if "CORPORATION" in orgs else 0)
         home_state = c[3].selectbox("Carrier home state", states, index=states.index("TX") if "TX" in states else 0)
