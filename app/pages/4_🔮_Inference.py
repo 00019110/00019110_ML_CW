@@ -45,16 +45,16 @@ def build_row(v):
         "long_haul_driver_share": v["long_haul"], "cargo_type_count": v["cargo_types"],
         "mileage_report_age": v["date"].year - v["mileage_year"],
         "post_acc_ind": int(v["post_acc"]), "size_weight_enf": int(v["size_weight"]),
-        "traffic_enf": int(v["traffic"]), "local_enf_jurisdiction": int(v["local"]),
-        "insp_interstate": int(v["interstate"]), "hazmat_placard_req": int(v["placard"]),
+        "traffic_enf": int(v["traffic"]), "local_enf_jurisdiction": v["local"],
+        "insp_interstate": int(v["interstate"]), "hazmat_placard_req": "Y" if v["placard"] else "unknown",
         "cargo_tank": int(v["cargo_tank"]), "hm_ind": int(v["hm"]),
         "is_weekend": int(v["date"].weekday() >= 5), "is_night": int(v["hour"] < 6 or v["hour"] >= 20),
         "out_of_home_state": int(v["home_state"] != v["state"]), "for_hire": int(v["for_hire"]),
         "passenger_carrier": int(v["passenger"]), "census_missing": 0, "gvw_missing": int(np.isnan(gvw)),
         "insp_level_id": v["level"], "insp_facility": v["facility"], "carrier_operation": v["operation"],
         "fleetsize": v["fleetsize"], "business_org_desc": v["org"], "report_state": v["state"],
-        "weight_band": ("unknown" if np.isnan(gvw) else "<=10k" if gvw <= 10_000 else "10-26k" if gvw <= 26_000
-                        else "26-60k" if gvw <= 60_000 else "60-80k" if gvw <= 80_000 else ">80k"),
+        "weight_band": ("unknown" if np.isnan(gvw) else "<=26k" if gvw <= 26_000 else "26-60k" if gvw <= 60_000
+                        else "60-80k" if gvw <= 80_000 else "80-105.5k" if gvw <= 105_500 else ">105.5k"),
     }
     return pd.DataFrame([row])[FEATURES]
 
@@ -79,7 +79,8 @@ with tab1:
         post_acc = c[0].checkbox("Post-accident")
         traffic = c[1].checkbox("Traffic enforcement stop")
         size_weight = c[2].checkbox("Size/weight enforcement")
-        local = c[3].checkbox("Local jurisdiction")
+        local = c[3].selectbox("Local jurisdiction", ["U", "N", "Y"],
+                               format_func={"U": "Unknown", "N": "No", "Y": "Yes"}.get)
         interstate = c[4].checkbox("Interstate trip", value=True)
 
         st.markdown("**Carrier profile (from the census)**")
@@ -125,12 +126,12 @@ with tab1:
                                             "bar": {"color": "#C44E52" if flagged else "#4C72B0"},
                                             "threshold": {"line": {"color": "black", "width": 3},
                                                           "value": THR * 100}}))
-        c1.plotly_chart(fig, use_container_width=True)
+        c1.plotly_chart(fig, width="stretch")
         c2.metric("Decision", "INSPECT (high risk)" if flagged else "Lower priority")
         c2.metric("Risk percentile among test-set vehicles", f"{pctile:.0%}")
         c2.caption("The black line on the gauge is the decision threshold.")
         with st.expander("Model input row"):
-            st.dataframe(X.T.rename(columns={0: "value"}), use_container_width=True)
+            st.dataframe(X.T.rename(columns={0: "value"}), width="stretch")
 
 with tab2:
     st.markdown("Draw random inspections from the held-out **test set** and compare predictions with what "
@@ -146,4 +147,4 @@ with tab2:
         out["flagged"] = ref_p[idx] >= THR
         out["actual OOS"] = y_test[idx].astype(bool)
         st.dataframe(out.style.format({"predicted P(OOS)": "{:.1%}", "gross_comb_veh_wt": "{:,.0f}"}),
-                     use_container_width=True)
+                     width="stretch")

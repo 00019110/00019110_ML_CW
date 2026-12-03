@@ -27,6 +27,12 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+try:  # use the operating-system certificate store (needed behind TLS-inspecting proxies/antivirus)
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 BASE = "https://data.transportation.gov/resource"
@@ -116,14 +122,19 @@ def download_census(batch=250):
     dots = sorted(set(sample["dot_number"].dropna().str.lstrip("0")) - {""}, key=int)
     print(f"{len(dots):,} unique carriers to fetch")
     out = RAW / "company_census_subset.csv"
-    frames = []
-    for i in range(0, len(dots), batch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(i):
         ids = ",".join(dots[i:i + batch])  # dot_number is numeric in SODA
-        frames.append(get_csv("az4n-8mr2", {
-            "$select": ",".join(CENSUS_COLS),
-            "$where": f"dot_number in ({ids})", "$limit": batch * 2}))
-        if (i // batch) % 20 == 0:
-            print(f"  census: {min(i + batch, len(dots)):,}/{len(dots):,}", flush=True)
+        return get_csv("az4n-8mr2", {"$select": ",".join(CENSUS_COLS),
+                                     "$where": f"dot_number in ({ids})", "$limit": batch * 2})
+
+    frames = []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for k, f in enumerate(ex.map(one, range(0, len(dots), batch))):
+            frames.append(f)
+            if k % 20 == 0:
+                print(f"  census: {min((k + 1) * batch, len(dots)):,}/{len(dots):,}", flush=True)
     census = pd.concat(frames, ignore_index=True)
     census.to_csv(out, index=False)
     print(f"Done: {out} ({len(census):,} rows)")

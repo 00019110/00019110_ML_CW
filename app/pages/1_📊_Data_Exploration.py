@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from utils import LEVEL_NAMES, OP_NAMES, load_prepared, np, pct
+from utils import LEVEL_NAMES, OP_NAMES, load_prepared, np, pct, pd
 
 st.set_page_config(page_title="Data Exploration", page_icon="📊", layout="wide")
 st.title("📊 Data Exploration")
@@ -39,13 +39,13 @@ with tab1:
                                     "for_hire", "out_of_home_state", "census_missing"])
     g = f.groupby(cat, dropna=False)["vehicle_oos"].agg(rate="mean", inspections="size").reset_index()
     g = g[g["inspections"] >= 50].sort_values("rate")
-    g[cat] = g[cat].astype(str)
+    g[cat] = g[cat].map(lambda v: "missing" if pd.isna(v) else str(v))
     fig = px.bar(g, x="rate", y=cat, orientation="h", text=g["rate"].map(lambda v: f"{v:.1%}"),
                  hover_data=["inspections"], labels={"rate": "vehicle OOS rate"})
     fig.add_vline(x=f["vehicle_oos"].mean(), line_dash="dash", line_color="red",
                   annotation_text="overall")
     fig.update_layout(xaxis_tickformat=".0%", height=max(300, 30 * len(g) + 100))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Categories with fewer than 50 inspections are hidden.")
 
 with tab2:
@@ -59,8 +59,8 @@ with tab2:
                            barmode="overlay", opacity=0.6)
     else:
         fig = px.box(d, x="outcome", y=num, color="outcome", points=False)
-    st.plotly_chart(fig, use_container_width=True)
-    st.dataframe(d.groupby("outcome")[num].describe().T.style.format("{:,.2f}"), use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
+    st.dataframe(d.groupby("outcome")[num].describe().T.style.format("{:,.2f}"), width="stretch")
 
 with tab3:
     default = ["vehicle_oos", "gross_comb_veh_wt", "log_power_units", "log_total_drivers", "company_age_years",
@@ -72,7 +72,7 @@ with tab3:
         corr = f[cols].corr(method=method)
         fig = px.imshow(corr, text_auto=".2f", color_continuous_scale="RdBu_r", zmin=-1, zmax=1, aspect="auto")
         fig.update_layout(height=600)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption("Spearman is the default because the size variables are highly skewed.")
 
 with tab4:
@@ -80,16 +80,16 @@ with tab4:
     h = f.dropna(subset=["insp_hour"]).groupby("insp_hour")["vehicle_oos"].mean().reset_index()
     c1.plotly_chart(px.bar(h, x="insp_hour", y="vehicle_oos", labels={"vehicle_oos": "OOS rate"},
                            title="OOS rate by hour of day").update_layout(yaxis_tickformat=".0%"),
-                    use_container_width=True)
+                    width="stretch")
     mth = f.groupby("insp_month")["vehicle_oos"].agg(["mean", "size"]).reset_index()
     c2.plotly_chart(px.line(mth, x="insp_month", y="mean", markers=True, labels={"mean": "OOS rate"},
                             title="OOS rate by month").update_layout(yaxis_tickformat=".0%"),
-                    use_container_width=True)
+                    width="stretch")
     s = f.groupby("report_state")["vehicle_oos"].agg(rate="mean", inspections="size").reset_index()
     fig = px.choropleth(s, locations="report_state", locationmode="USA-states", color="rate", scope="usa",
                         hover_data=["inspections"], color_continuous_scale="Reds",
                         title="Vehicle OOS rate by inspecting state")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with st.expander("Show filtered data (first 500 rows)"):
-    st.dataframe(f.head(500), use_container_width=True)
+    st.dataframe(f.head(500), width="stretch")

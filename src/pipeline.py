@@ -28,9 +28,7 @@ CARGO_COLS = ["crgo_genfreight", "crgo_household", "crgo_bldgmat", "crgo_machlrg
               "crgo_oilfield", "crgo_livestock", "crgo_grainfeed", "crgo_coldfood",
               "crgo_construct", "crgo_chem", "crgo_drybulk", "crgo_garbage"]
 
-YN_COLS = ["post_acc_ind", "size_weight_enf", "traffic_enf",
-           "local_enf_jurisdiction", "insp_interstate", "hazmat_placard_req",
-           "cargo_tank", "hm_ind"]
+YN_COLS = ["post_acc_ind", "size_weight_enf", "traffic_enf", "insp_interstate", "hm_ind"]
 
 COUNT_COLS = ["power_units", "truck_units", "bus_units", "total_drivers",
               "total_cdl", "driver_inter_total", "total_intrastate_drivers",
@@ -47,14 +45,15 @@ NUMERIC_FEATURES = [
     "cargo_type_count", "mileage_report_age",
 ]
 BINARY_FEATURES = [
-    "post_acc_ind", "size_weight_enf", "traffic_enf", "local_enf_jurisdiction",
-    "insp_interstate", "hazmat_placard_req", "cargo_tank", "hm_ind",
+    "post_acc_ind", "size_weight_enf", "traffic_enf",
+    "insp_interstate", "cargo_tank", "hm_ind",
     "is_weekend", "is_night", "out_of_home_state", "for_hire",
     "passenger_carrier", "census_missing", "gvw_missing",
 ]
 CATEGORICAL_FEATURES = [
     "insp_level_id", "insp_facility", "carrier_operation", "fleetsize",
     "business_org_desc", "report_state", "weight_band",
+    "local_enf_jurisdiction", "hazmat_placard_req",
 ]
 FEATURES = NUMERIC_FEATURES + BINARY_FEATURES + CATEGORICAL_FEATURES
 
@@ -95,6 +94,10 @@ def clean(df):
         if c in df:
             df[c] = df[c].astype("string").str.upper().map({"Y": 1.0, "N": 0.0, "TRUE": 1.0, "FALSE": 0.0}).astype(float)
 
+    # cargo_tank holds a tank specification code (406, 331, 407, OTH...) or NON;
+    # blank means no cargo tank was recorded
+    df["cargo_tank"] = (df["cargo_tank"].notna() & (df["cargo_tank"] != "NON")).astype(float)
+
     # --- numerics
     df["gross_comb_veh_wt"] = pd.to_numeric(df["gross_comb_veh_wt"], errors="coerce").astype(float)
     df["mcs150_mileage"] = pd.to_numeric(df["mcs150_mileage"], errors="coerce").astype(float)
@@ -126,7 +129,7 @@ def engineer(df):
     """Create model features. Uses only information available before inspection."""
     df = df.copy()
     df["insp_month"] = df["insp_date"].dt.month.astype(float)
-    df["insp_dow"] = df["insp_date"].dt.dayofweek.astype(float)
+    df["insp_dow"] = df["insp_date"].dt.day_of_week.astype(float)
     df["is_weekend"] = (df["insp_dow"] >= 5).astype(int)
     df["is_night"] = ((df["insp_hour"] < 6) | (df["insp_hour"] >= 20)).astype(float)
     df.loc[df["insp_hour"].isna(), "is_night"] = np.nan
@@ -156,11 +159,12 @@ def engineer(df):
                                & (df["phy_state"] != df["report_state"])).astype(int)
     df["gvw_missing"] = df["gross_comb_veh_wt"].isna().astype(int)
     df["weight_band"] = pd.cut(df["gross_comb_veh_wt"],
-                               [0, 10_000, 26_000, 60_000, 80_000, np.inf],
-                               labels=["<=10k", "10-26k", "26-60k", "60-80k", ">80k"]
+                               [0, 26_000, 60_000, 80_000, 105_500, np.inf],
+                               labels=["<=26k", "26-60k", "60-80k", "80-105.5k", ">105.5k"]
                                ).cat.add_categories("unknown").fillna("unknown").astype(str)
     for c in ["insp_level_id", "insp_facility", "carrier_operation", "fleetsize",
-              "business_org_desc", "report_state"]:
+              "business_org_desc", "report_state", "local_enf_jurisdiction",
+              "hazmat_placard_req"]:
         df[c] = df[c].astype("string").fillna("unknown").astype(str)
     return df
 

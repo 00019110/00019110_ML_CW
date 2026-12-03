@@ -16,3 +16,4 @@ jupyter==1.1.1
 nbconvert==7.17.2
 nbformat==5.11.1
 ipykernel==7.4.0
+truststore==0.10.5

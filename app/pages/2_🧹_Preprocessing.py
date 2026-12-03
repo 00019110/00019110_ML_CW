@@ -26,7 +26,7 @@ with tab1:
         pd.to_numeric, errors="coerce")
     y = (leak["vehicle_oos_total"] > 0).astype(int)
     corr = leak.drop(columns="vehicle_oos_total").corrwith(y, method="spearman").rename("Spearman ρ with target")
-    st.dataframe(corr.to_frame().style.format("{:.3f}"), use_container_width=True)
+    st.dataframe(corr.to_frame().style.format("{:.3f}"), width="stretch")
     st.markdown(f"""
 These outcome fields (and `insp_end_time`) are recorded **during/after** the inspection, so they are
 dropped: `{", ".join(LEAKAGE_COLS)}`. The census `status_code` and `safety_rating` are also excluded
@@ -47,20 +47,20 @@ with tab2:
         "rows affected": [int(((gvw <= 0) | (gvw > 200_000)).sum()), int((pu <= 0).sum()),
                           int((add > dt).sum()), int((((t // 100) > 23) | ((t % 100) > 59)).sum())],
     })
-    st.dataframe(corr_tbl, use_container_width=True, hide_index=True)
+    st.dataframe(corr_tbl, width="stretch", hide_index=True)
     lim = st.slider("Show gross weights up to (lb)", 10_000, 250_000, 120_000, step=10_000)
     fig = px.histogram(gvw[gvw.between(0, lim)], nbins=80, title="Raw gross combination weight (note the spike at 0)")
     fig.update_layout(showlegend=False)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with tab3:
     miss_raw = raw.isna().mean().sort_values(ascending=False)
     miss_feat = df[FEATURES].isna().mean().sort_values(ascending=False)
     c1, c2 = st.columns(2)
     c1.markdown("**Raw joined columns (top 15 % missing)**")
-    c1.dataframe((miss_raw.head(15) * 100).round(2).rename("% missing"), use_container_width=True)
+    c1.dataframe((miss_raw.head(15) * 100).round(2).rename("% missing"), width="stretch")
     c2.markdown("**Model features before imputation**")
-    c2.dataframe((miss_feat[miss_feat > 0] * 100).round(2).rename("% missing"), use_container_width=True)
+    c2.dataframe((miss_feat[miss_feat > 0] * 100).round(2).rename("% missing"), width="stretch")
     st.markdown("""
 - numeric → **median** (robust to the heavy skew), learned on the training set only;
 - binary / categorical → **most frequent** value; categorical gaps are labelled `unknown`;
@@ -82,7 +82,7 @@ with tab4:
     c3.metric("Max", f"{s.max():,.1f}")
     st.plotly_chart(px.histogram(s.clip(upper=s.quantile(0.995)), nbins=80,
                                  title=f"{'log(1+' + var + ')' if transform else var} (display clipped at 99.5th pct)"),
-                    use_container_width=True)
+                    width="stretch")
     st.caption("Large fleets are genuine, so outliers are kept; the log transform makes the distribution usable for "
                "Logistic Regression. Tree models are unaffected by monotonic transforms.")
 
@@ -100,5 +100,5 @@ with tab5:
               help=f"{len(NUMERIC_FEATURES)} numeric + {len(BINARY_FEATURES)} binary + one-hot of "
                    f"{len(CATEGORICAL_FEATURES)} categorical features")
     show = pd.DataFrame(Xt[:, :len(NUMERIC_FEATURES)], columns=names[:len(NUMERIC_FEATURES)])
-    st.dataframe(show.describe().T[["mean", "std", "min", "max"]].style.format("{:.2f}"), use_container_width=True)
+    st.dataframe(show.describe().T[["mean", "std", "min", "max"]].style.format("{:.2f}"), width="stretch")
     st.caption("With scaling on, numeric columns have mean 0 and standard deviation 1.")

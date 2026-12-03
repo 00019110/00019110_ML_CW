@@ -52,7 +52,10 @@ with st.form("train"):
     go_btn = st.form_submit_button("Train model", type="primary")
 
 if go_btn:
-    Xs, _, ys, _ = train_test_split(X_train, y_train, train_size=n, stratify=y_train, random_state=42)
+    if n < len(y_train):
+        Xs, _, ys, _ = train_test_split(X_train, y_train, train_size=n, stratify=y_train, random_state=42)
+    else:
+        Xs, ys = X_train, y_train
     pipe = Pipeline([("prep", build_preprocessor(scale_numeric=scale)), ("clf", clf)])
     t0 = time.time()
     with st.spinner("Training..."):
@@ -85,10 +88,10 @@ if go_btn:
     fig = go.Figure([go.Scatter(x=fpr, y=tpr, name="model"),
                      go.Scatter(x=[0, 1], y=[0, 1], line=dict(dash="dash"), name="no skill")])
     fig.update_layout(title="ROC curve (validation)", xaxis_title="FPR", yaxis_title="TPR")
-    c1.plotly_chart(fig, use_container_width=True)
+    c1.plotly_chart(fig, width="stretch")
     fig = go.Figure([go.Scatter(x=rc, y=pr, name="model"),
                      go.Scatter(x=[0, 1], y=[y_val.mean()] * 2, line=dict(dash="dash"), name="no skill")])
     fig.update_layout(title="Precision-recall curve (validation)", xaxis_title="Recall", yaxis_title="Precision")
-    c2.plotly_chart(fig, use_container_width=True)
+    c2.plotly_chart(fig, width="stretch")
 else:
     st.info("Choose settings and press **Train model**.")

@@ -31,7 +31,7 @@ st.subheader("All models on the held-out test set")
 cols = ["threshold", "TPR (Recall)", "TNR (Specificity)", "ROC-AUC", "PR-AUC", "Precision", "F1",
         "Balanced acc.", "Accuracy", "Brier"]
 st.dataframe(test[cols].style.format("{:.3f}").highlight_max(subset=["ROC-AUC", "PR-AUC", "F1"], color="#d4edda"),
-             use_container_width=True)
+             width="stretch")
 st.caption(f"Test set: {m['y_test_size']:,} inspections, OOS rate {m['y_test_rate']:.1%}. "
            "Thresholds were chosen on the validation split to maximise F1.")
 
@@ -52,10 +52,10 @@ with tab1:
     f2.update_layout(title="Precision-Recall", xaxis_title="Recall", yaxis_title="Precision", legend=dict(orientation="h"))
     f3.update_layout(title="Cumulative gains", xaxis_title="% inspected (highest risk first)",
                      yaxis_title="% of OOS vehicles found", legend=dict(orientation="h"))
-    c1.plotly_chart(f1, use_container_width=True)
-    c2.plotly_chart(f2, use_container_width=True)
-    c3.plotly_chart(f3, use_container_width=True)
-    st.dataframe(pd.DataFrame(m["gains"]).T.style.format("{:.1%}"), use_container_width=True)
+    c1.plotly_chart(f1, width="stretch")
+    c2.plotly_chart(f2, width="stretch")
+    c3.plotly_chart(f3, width="stretch")
+    st.dataframe(pd.DataFrame(m["gains"]).T.style.format("{:.1%}"), width="stretch")
 
 with tab2:
     model = load_model()
@@ -73,7 +73,7 @@ with tab2:
     fig = px.imshow(cm, text_auto=",d", color_continuous_scale="Blues",
                     x=["pred. not OOS", "pred. OOS"], y=["not OOS", "OOS"], title=f"Confusion matrix - {FINAL}")
     fig.update_coloraxes(showscale=False)
-    c1.plotly_chart(fig, use_container_width=True)
+    c1.plotly_chart(fig, width="stretch")
     c2.metric("Vehicles flagged for inspection", f"{pred.mean():.1%}")
     c2.metric("Recall - OOS vehicles caught", f"{recall_score(y_test, pred):.1%}")
     c2.metric("Precision - flagged vehicles that are OOS", f"{precision_score(y_test, pred, zero_division=0):.1%}")
@@ -86,15 +86,15 @@ with tab3:
     c1, c2 = st.columns(2)
     c1.plotly_chart(px.bar(imp, orientation="h", title=f"Permutation importance - {FINAL} (PR-AUC drop)",
                            labels={"value": "PR-AUC drop", "index": "feature"}).update_layout(showlegend=False),
-                    use_container_width=True)
+                    width="stretch")
     coef = pd.Series(m["lr_coefficients"]).sort_values()
     c2.plotly_chart(px.bar(coef, orientation="h", color=coef > 0, title="Logistic Regression coefficients",
                            labels={"value": "log-odds", "index": "feature"},
                            color_discrete_map={True: "#C44E52", False: "#4C72B0"}).update_layout(showlegend=False),
-                    use_container_width=True)
+                    width="stretch")
 
 with tab4:
     tun = pd.DataFrame(m["tuning"]).T
     tun["best parameters"] = tun["best parameters"].astype(str)
-    st.dataframe(tun, use_container_width=True)
+    st.dataframe(tun, width="stretch")
     st.caption("Randomised search, 3-fold stratified CV on a 60k-row training subset, scoring = PR-AUC.")
