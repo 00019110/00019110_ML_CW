@@ -7,7 +7,7 @@ End-to-end machine-learning project that predicts whether a commercial truck or 
 inspection starts (carrier profile + inspection context). The aim is risk-based selection of vehicles
 for inspection.
 
-**Live app:** _add your Streamlit Community Cloud link here after deploying (see below)_
+**Live app:** https://00019110mlcw-mpergdbkavde3oqzxtvvy4.streamlit.app/
 
 ## Data
 
