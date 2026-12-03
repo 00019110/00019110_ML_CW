@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+# full raw inspection download is ~250 MB: regenerate with scripts/download_fmcsa.py
+data/raw/inspections_2025_full.csv
+submission/
+*.zip
