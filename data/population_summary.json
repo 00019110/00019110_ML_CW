@@ -1,0 +1,14 @@
+{
+  "population_rows": 1813458,
+  "population_vehicle_oos_rate": 0.22286868513083843,
+  "population_level_counts": {
+    "2": 996578,
+    "1": 729668,
+    "5": 87212
+  },
+  "population_unique_carriers": 338919,
+  "sample_rows": 200000,
+  "sample_vehicle_oos_rate": 0.22287,
+  "sample_unique_carriers": 91652,
+  "seed": 42
+}
