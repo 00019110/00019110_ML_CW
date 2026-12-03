@@ -1,0 +1,5 @@
+.venv
+.git
+notebooks/.ipynb_checkpoints
+data/raw/inspections_2025_full.csv
+**/__pycache__
