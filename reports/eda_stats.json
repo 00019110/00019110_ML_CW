@@ -1,0 +1,256 @@
+{
+ "n_rows": 200000,
+ "n_cols_joined": 67,
+ "census_match_rate": 0.999925,
+ "n_carriers": 91652,
+ "n_census_rows": 91639,
+ "oos_rate": 0.22287,
+ "missing_top": {
+  "crgo_livestock": 97.09,
+  "cargo_tank": 96.0,
+  "crgo_oilfield": 92.84,
+  "crgo_passengers": 92.57,
+  "crgo_garbage": 92.25,
+  "hazmat_placard_req": 92.08,
+  "trmtruck": 87.79,
+  "crgo_household": 86.52,
+  "crgo_grainfeed": 86.37,
+  "crgo_intermodal": 84.38,
+  "crgo_chem": 83.29,
+  "crgo_liqgas": 82.2
+ },
+ "summary_numeric": {
+  "gross_comb_veh_wt": {
+   "count": 197513.0,
+   "mean": 85346.47,
+   "median": 116000.0,
+   "std": 50269.55,
+   "variance": 2527027483.93,
+   "min": 0.0,
+   "max": 975274.0,
+   "skewness": 2.07,
+   "missing_%": 1.24
+  },
+  "power_units": {
+   "count": 199975.0,
+   "mean": 1675.22,
+   "median": 21.0,
+   "std": 11180.53,
+   "variance": 125004183.84,
+   "min": 0.0,
+   "max": 138481.0,
+   "skewness": 10.47,
+   "missing_%": 0.01
+  },
+  "truck_units": {
+   "count": 199985.0,
+   "mean": 1516.38,
+   "median": 16.0,
+   "std": 11015.6,
+   "variance": 121343465.11,
+   "min": 0.0,
+   "max": 138481.0,
+   "skewness": 10.9,
+   "missing_%": 0.01
+  },
+  "total_drivers": {
+   "count": 199915.0,
+   "mean": 1680.17,
+   "median": 20.0,
+   "std": 11317.36,
+   "variance": 128082603.88,
+   "min": 0.0,
+   "max": 129131.0,
+   "skewness": 10.39,
+   "missing_%": 0.04
+  },
+  "total_cdl": {
+   "count": 199872.0,
+   "mean": 881.52,
+   "median": 12.0,
+   "std": 3926.29,
+   "variance": 15415719.23,
+   "min": -2.0,
+   "max": 36793.0,
+   "skewness": 6.57,
+   "missing_%": 0.06
+  },
+  "mcs150_mileage": {
+   "count": 199870.0,
+   "mean": 68497761.35,
+   "median": 652500.0,
+   "std": 365127283.22,
+   "variance": 1.3331793295442186e+17,
+   "min": 0.0,
+   "max": 4343961774.0,
+   "skewness": 8.9,
+   "missing_%": 0.06
+  }
+ },
+ "mann_whitney": [
+  {
+   "variable": "gross_comb_veh_wt",
+   "median OOS": 117300.0,
+   "median not OOS": 112700.0,
+   "p-value": 0.0
+  },
+  {
+   "variable": "power_units",
+   "median OOS": 10.0,
+   "median not OOS": 26.0,
+   "p-value": 0.0
+  },
+  {
+   "variable": "company_age",
+   "median OOS": 10.7105,
+   "median not OOS": 14.6612,
+   "p-value": 0.0
+  }
+ ],
+ "cramers_v": [
+  {
+   "variable": "report_state",
+   "chi2": 4414.5188,
+   "p-value": 0.0,
+   "Cramer's V": 0.1486
+  },
+  {
+   "variable": "fleetsize",
+   "chi2": 3292.09,
+   "p-value": 0.0,
+   "Cramer's V": 0.1283
+  },
+  {
+   "variable": "insp_level_id",
+   "chi2": 2063.7147,
+   "p-value": 0.0,
+   "Cramer's V": 0.1016
+  },
+  {
+   "variable": "business_org_desc",
+   "chi2": 1652.8098,
+   "p-value": 0.0,
+   "Cramer's V": 0.0909
+  },
+  {
+   "variable": "hazmat_placard_req",
+   "chi2": 690.2155,
+   "p-value": 0.0,
+   "Cramer's V": 0.0587
+  },
+  {
+   "variable": "carrier_operation",
+   "chi2": 493.6956,
+   "p-value": 0.0,
+   "Cramer's V": 0.0497
+  },
+  {
+   "variable": "insp_facility",
+   "chi2": 328.0799,
+   "p-value": 0.0,
+   "Cramer's V": 0.0405
+  },
+  {
+   "variable": "traffic_enf",
+   "chi2": 168.5613,
+   "p-value": 0.0,
+   "Cramer's V": 0.029
+  },
+  {
+   "variable": "size_weight_enf",
+   "chi2": 48.0442,
+   "p-value": 0.0,
+   "Cramer's V": 0.0155
+  },
+  {
+   "variable": "post_acc_ind",
+   "chi2": 3.487,
+   "p-value": 0.0619,
+   "Cramer's V": 0.0042
+  }
+ ],
+ "oos_by_level": {
+  "1": 0.2434,
+  "2": 0.2239,
+  "5": 0.0395
+ },
+ "oos_by_facility": {
+  "F": 0.208,
+  "R": 0.242
+ },
+ "oos_by_hour_range": [
+  0.1694915254237288,
+  0.23948486093985477
+ ],
+ "state_rate_range": [
+  0.0,
+  0.41001564945226915
+ ],
+ "corr_with_target": {
+  "gross_comb_veh_wt": 0.089,
+  "power_units": -0.126,
+  "total_drivers": -0.128,
+  "total_cdl": -0.091,
+  "mcs150_mileage": -0.113,
+  "company_age": -0.105,
+  "insp_hour_raw": 0.005,
+  "viol_total": 0.509,
+  "vehicle_viol_total": 0.318,
+  "driver_oos_total": 0.119,
+  "insp_duration_min": 0.257
+ },
+ "corrections": {
+  "duplicate inspection IDs removed": 0,
+  "GVW = 0 or > 200,000 lb  -> missing": 2643,
+  "power units <= 0  -> missing": 859,
+  "carrier added after inspection date  -> missing": 297,
+  "invalid clock time (hour > 23 or minute > 59)  -> missing": 0
+ },
+ "feature_missing": {
+  "leased_tractor_share": 70.99,
+  "mileage_report_age": 3.57,
+  "gross_comb_veh_wt": 2.56,
+  "miles_per_power_unit": 2.15,
+  "log_mcs150_mileage": 1.73,
+  "drivers_per_power_unit": 0.45,
+  "log_power_units": 0.44,
+  "company_age_years": 0.16,
+  "long_haul_driver_share": 0.11,
+  "cdl_share": 0.11,
+  "log_total_drivers": 0.04,
+  "hm_ind": 0.01,
+  "cargo_type_count": 0.01
+ },
+ "outliers": [
+  {
+   "raw variable": "power_units",
+   "outliers raw (%)": 16.68,
+   "outliers after log (%)": 1.51
+  },
+  {
+   "raw variable": "total_drivers",
+   "outliers raw (%)": 16.65,
+   "outliers after log (%)": 1.54
+  },
+  {
+   "raw variable": "mcs150_mileage",
+   "outliers raw (%)": 16.94,
+   "outliers after log (%)": 6.37
+  }
+ ],
+ "split": {
+  "train": {
+   "rows": 140000,
+   "OOS rate": 0.2229
+  },
+  "validation": {
+   "rows": 30000,
+   "OOS rate": 0.2229
+  },
+  "test": {
+   "rows": 30000,
+   "OOS rate": 0.2229
+  }
+ },
+ "n_model_columns": 122
+}

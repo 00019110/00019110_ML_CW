@@ -7,3 +7,7 @@ __pycache__/
 data/raw/inspections_2025_full.csv
 submission/
 *.zip
+reports/*.docx
+reports/*.pdf
+# 36 MB Random Forest is not used by the app; re-created by running the notebook
+models/random_forest.joblib
