@@ -3,7 +3,7 @@
  "thresholds": {
   "Dummy (majority)": 0.5,
   "Logistic Regression": 0.22236735502100805,
-  "Random Forest": 0.22360599119815042,
+  "Random Forest": 0.22360599119815044,
   "HistGradientBoosting": 0.23062828683147543
  },
  "validation": {
@@ -32,7 +32,7 @@
    "Brier": 0.16149569145687265
   },
   "Random Forest": {
-   "threshold": 0.22360599119815042,
+   "threshold": 0.22360599119815044,
    "Accuracy": 0.6126,
    "Balanced acc.": 0.6448237616274389,
    "TPR (Recall)": 0.7029614119054741,
@@ -82,7 +82,7 @@
    "Brier": 0.1609061235798484
   },
   "Random Forest": {
-   "threshold": 0.22360599119815042,
+   "threshold": 0.22360599119815044,
    "Accuracy": 0.6156333333333334,
    "Balanced acc.": 0.6470953994076012,
    "TPR (Recall)": 0.7038588094525875,
@@ -131,7 +131,7 @@
    "CV PR-AUC (mean)": 0.36267049676606183,
    "CV PR-AUC (std)": 0.0047618355910993134,
    "train PR-AUC": 0.3685901106768627,
-   "search time (s)": 14.669383764266968,
+   "search time (s)": 10.329668283462524,
    "best parameters": {
     "C": 1.1435780278433403,
     "class_weight": null
@@ -141,7 +141,7 @@
    "CV PR-AUC (mean)": 0.36817513016204906,
    "CV PR-AUC (std)": 0.006246064654457314,
    "train PR-AUC": 0.6494103877739636,
-   "search time (s)": 96.59270596504211,
+   "search time (s)": 50.232874155044556,
    "best parameters": {
     "n_estimators": 250,
     "min_samples_leaf": 20,
@@ -154,7 +154,7 @@
    "CV PR-AUC (mean)": 0.3899462266205553,
    "CV PR-AUC (std)": 0.00390760020160585,
    "train PR-AUC": 0.4830697630031348,
-   "search time (s)": 192.6362590789795,
+   "search time (s)": 91.18052506446838,
    "best parameters": {
     "min_samples_leaf": 100,
     "max_leaf_nodes": 31,
@@ -166,9 +166,9 @@
   }
  },
  "fit_times": {
-  "Logistic Regression": 2.8897387981414795,
-  "Random Forest": 18.1707763671875,
-  "HistGradientBoosting": 10.679444313049316
+  "Logistic Regression": 1.7600362300872803,
+  "Random Forest": 8.780053615570068,
+  "HistGradientBoosting": 5.196290731430054
  },
  "confusion_matrices": {
   "Logistic Regression": [
@@ -3003,6 +3003,70 @@
   "insp_dow": -0.00012347029879558046,
   "business_org_desc": -0.00014408084962158618,
   "insp_interstate": -0.000182583783030843
+ },
+ "robustness": {
+  "Random split: all test rows": {
+   "rows": 30000.0,
+   "OOS rate": 0.22286666666666666,
+   "ROC-AUC": 0.7114234016881626,
+   "PR-AUC": 0.41603627610818406,
+   "PR-AUC lift": 1.8667496684483282,
+   "OOS found in top 30%": 0.522883637451391
+  },
+  "Random split: carrier also in training": {
+   "rows": 18801.0,
+   "OOS rate": 0.1930216477846923,
+   "ROC-AUC": 0.7115656336958692,
+   "PR-AUC": 0.3672705355704596,
+   "PR-AUC lift": 1.9027427223092341,
+   "OOS found in top 30%": 0.5362358776522458
+  },
+  "Random split: carrier not in training": {
+   "rows": 11199.0,
+   "OOS rate": 0.2729708009643718,
+   "ROC-AUC": 0.6928645588883675,
+   "PR-AUC": 0.4662791629888523,
+   "PR-AUC lift": 1.7081649808021449,
+   "OOS found in top 30%": 0.4887144259077527
+  },
+  "Carrier-grouped hold-out (15% of carriers)": {
+   "rows": 30795.0,
+   "OOS rate": 0.22516642312063648,
+   "ROC-AUC": 0.6981284331748944,
+   "PR-AUC": 0.3957119830475583,
+   "PR-AUC lift": 1.757420034316348,
+   "OOS found in top 30%": 0.5034612056533025
+  },
+  "Temporal hold-out (train Jan-Sep, test Oct-Dec)": {
+   "rows": 49092.0,
+   "OOS rate": 0.22360058665362992,
+   "ROC-AUC": 0.7052890370239869,
+   "PR-AUC": 0.4080249119297099,
+   "PR-AUC lift": 1.824793566225136,
+   "OOS found in top 30%": 0.5125261911269017
+  }
+ },
+ "within_group_auc": {
+  "overall (no grouping)": {
+   "groups": 1.0,
+   "test rows covered": 1.0,
+   "weighted ROC-AUC": 0.7114234016881626
+  },
+  "within state": {
+   "groups": 41.0,
+   "test rows covered": 0.9671333333333333,
+   "weighted ROC-AUC": 0.6901478168689564
+  },
+  "within inspection level": {
+   "groups": 3.0,
+   "test rows covered": 1.0,
+   "weighted ROC-AUC": 0.6974194606928631
+  },
+  "within state x level": {
+   "groups": 55.0,
+   "test rows covered": 0.8576333333333334,
+   "weighted ROC-AUC": 0.6718906782834028
+  }
  },
  "lr_coefficients": {
   "insp_level_id_5": -1.040109002092186,

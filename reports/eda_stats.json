@@ -252,5 +252,6 @@
    "OOS rate": 0.2229
   }
  },
- "n_model_columns": 122
+ "n_model_columns": 122,
+ "test_share_seen_carrier": 0.6267
 }
